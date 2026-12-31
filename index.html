@@ -17,9 +17,10 @@ button{background:#ffc83d;color:#2b0510;font-weight:700;cursor:pointer}button:di
 <script>
 const $=i=>document.getElementById(i);
 $('f').onsubmit=async e=>{e.preventDefault();const b=$('b'),m=$('m');b.disabled=true;m.textContent='Opening… 正在打開…';
-let d;try{const r=await fetch('data.bin?v=d33028dde2',{cache:'no-store'});if(!r.ok)throw 0;d=new Uint8Array(await r.arrayBuffer())}catch(x){m.textContent='Could not load. Check your connection. 無法載入，請檢查網路。';b.disabled=false;return}
+let d;try{const r=await fetch('data.bin?v=dbcb8fa328');if(!r.ok)throw 0;d=new Uint8Array(await r.arrayBuffer())}catch(x){m.textContent='Could not load. Check your connection. 無法載入，請檢查網路。';b.disabled=false;return}
 try{const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.toLowerCase().replace(/\s+/g,'')),'PBKDF2',false,['deriveKey']);
 const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:3000000},k0,{name:'AES-GCM',length:256},false,['decrypt']);
 const h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28)));
+window.__song=(async()=>{const r=await fetch('song.bin?v=dbcb8fa328');if(!r.ok)throw 0;const s=new Uint8Array(await r.arrayBuffer());const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:s.slice(0,12)},k,s.slice(12));return URL.createObjectURL(new Blob([p],{type:'audio/mpeg'}))})();window.__song.catch(()=>{});
 document.open();document.write(h);document.close()}catch(x){m.textContent='That passcode did not work. 密碼不對，再試一次。';b.disabled=false}};
 </script></body></html>
