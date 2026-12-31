@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>For you</title>
+<meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#b10f2e;color:#fff;font:18px/1.5 system-ui,"PingFang TC","Noto Sans TC",sans-serif;text-align:center}
+form{width:min(400px,100vw);padding:24px;display:grid;gap:16px}svg{width:130px;margin:auto;animation:b .9s ease-in-out infinite alternate}
+@keyframes b{to{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){svg{animation:none}}
+h1{margin:0;font-size:32px;line-height:1.15}p{margin:0}
+input,button{font:inherit;width:100%;min-height:52px;border:0;border-radius:26px;padding:0 22px;text-align:center}input{background:#fff;color:#2b0510}
+button{background:#ffc83d;color:#2b0510;font-weight:700;cursor:pointer}button:disabled{opacity:.7}:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style></head><body>
+<form id="f"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 104C20 78 10 58 14 40 18 20 44 14 60 36 76 14 102 20 106 40c4 18-6 38-46 64z" fill="#ff5a76" stroke="#2b0510" stroke-width="5"/><circle cx="60" cy="54" r="9" fill="#2b0510"/><path d="M60 56v20" stroke="#2b0510" stroke-width="8" stroke-linecap="round"/></svg>
+<h1>This one is just for you</h1><p lang="zh-Hant">這是只給妳的</p>
+<label for="p">Enter the passcode 輸入密碼</label>
+<input id="p" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+<button id="b">Open 打開</button><p id="m" role="status"></p></form>
+<script>
+const $=i=>document.getElementById(i);
+$('f').onsubmit=async e=>{e.preventDefault();const b=$('b'),m=$('m');b.disabled=true;m.textContent='Opening… 正在打開…';
+let d;try{const r=await fetch('data.bin?v=5d0e5dfefc',{cache:'no-store'});if(!r.ok)throw 0;d=new Uint8Array(await r.arrayBuffer())}catch(x){m.textContent='Could not load. Check your connection. 無法載入，請檢查網路。';b.disabled=false;return}
+try{const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.toLowerCase().replace(/\s+/g,'')),'PBKDF2',false,['deriveKey']);
+const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:3000000},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+const h=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28)));
+document.open();document.write(h);document.close()}catch(x){m.textContent='That passcode did not work. 密碼不對，再試一次。';b.disabled=false}};
+</script></body></html>
